@@ -8,10 +8,13 @@
 
 ## Status
 
-**Phase 1 (this repo):** authentication with roles (RBAC), doctor profiles, availability
-slots with overlap detection, and conflict-safe appointment booking / cancellation.
+**Phase 1:** authentication with roles (RBAC), doctor profiles, availability slots with overlap
+detection, and conflict-safe appointment booking / cancellation.
 
-🚧 **Planned:** real-time chat & video (WebSocket / WebRTC), email/SMS reminders, prescriptions.
+**Phase 2 (real-time):** per-appointment **chat** over WebSocket/STOMP and **WebRTC signaling**
+for video, with JWT auth on the WebSocket connection and appointment-membership authorization.
+
+🚧 **Planned:** online presence (Redis), email/SMS reminders, prescriptions.
 
 ## Features
 
@@ -22,8 +25,8 @@ slots with overlap detection, and conflict-safe appointment booking / cancellati
 | ✅ | Availability slots with **overlap detection** |
 | ✅ | **Conflict-safe booking** (optimistic locking, no double-booking) |
 | ✅ | Cancellation reopens the slot |
-| 🚧 | Real-time chat (WebSocket) + video (WebRTC) |
-| 🚧 | Email / SMS reminders, prescriptions (PDF) |
+| ✅ | Real-time chat (WebSocket/STOMP) + WebRTC signaling, JWT-secured |
+| 🚧 | Online presence (Redis), email/SMS reminders, prescriptions (PDF) |
 
 ## Tech stack
 
@@ -53,6 +56,17 @@ docker compose up --build          # Postgres + backend on :8080
 | POST | `/api/v1/appointments` | Book a slot | PATIENT |
 | GET | `/api/v1/appointments` | My appointments | any |
 | POST | `/api/v1/appointments/{id}/cancel` | Cancel (reopens slot) | party |
+| GET | `/api/v1/appointments/{id}/messages` | Chat history | party |
+
+### Real-time (WebSocket / STOMP at `/ws`)
+
+Authenticate the STOMP `CONNECT` frame with `Authorization: Bearer <jwt>`. Only an appointment's
+doctor or patient may subscribe/send on its destinations.
+
+| Kind | Send to | Subscribe to |
+|------|---------|--------------|
+| Chat | `/app/appointments/{id}/chat` | `/topic/appointments/{id}` |
+| WebRTC signaling | `/app/appointments/{id}/signal` | `/topic/appointments/{id}/signal` |
 
 ## Business rules
 
