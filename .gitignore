@@ -1,0 +1,17 @@
+target/
+*.class
+
+node_modules/
+.next/
+out/
+dist/
+
+.env
+.env.local
+.env*.local
+
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
